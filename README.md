@@ -4,9 +4,10 @@ MVP de agenda semanal de estudos com geração de cronograma por IA (Groq).
 
 ## Estrutura
 
-- `backend/` — API REST (Node + Express + TypeScript + Prisma + SQLite + JWT)
+- `backend/` — API REST (Node + Express + TypeScript + Prisma + PostgreSQL + JWT)
 - `frontend/` — Web app (React + Vite + TypeScript + Tailwind)
 - `netlify.toml` — configuração de deploy do frontend no Netlify
+- `vercel.json` — configuração de deploy multi-serviço (frontend + backend) na Vercel
 
 ## Rodando localmente
 
@@ -16,7 +17,8 @@ MVP de agenda semanal de estudos com geração de cronograma por IA (Groq).
 cd backend
 npm install
 cp .env.example .env
-# edite o .env e adicione sua GROQ_API_KEY para habilitar a geração por IA
+# edite o .env: defina DATABASE_URL para um Postgres (ex: instância local, Neon ou Supabase)
+# e adicione sua GROQ_API_KEY para habilitar a geração por IA
 npx prisma migrate dev --name init
 npm run dev
 ```
@@ -57,7 +59,7 @@ O app sobe em `http://localhost:5173` (as chamadas `/api/*` já são redireciona
 
 | Variável | Descrição |
 |---|---|
-| `DATABASE_URL` | Caminho do banco SQLite (padrão: `file:./dev.db`) |
+| `DATABASE_URL` | String de conexão do PostgreSQL (ex: `postgresql://user:senha@host:5432/db?sslmode=require`) |
 | `JWT_SECRET` | Segredo para assinar tokens — troque em produção |
 | `GROQ_API_KEY` | Chave da API da Groq, necessária para a geração de cronograma por IA |
 | `GROQ_MODEL` | Modelo usado (padrão: `llama-3.3-70b-versatile`) |
@@ -85,7 +87,16 @@ Este é um app de duas partes — **o Netlify só hospeda o frontend** (arquivos
 4. Adicione as variáveis de ambiente da tabela acima (gere um `JWT_SECRET` novo e forte).
 5. Depois do deploy, copie a URL pública (ex: `https://seu-backend.onrender.com`).
 
-> ⚠️ No plano gratuito do Render, o disco é efêmero — o banco SQLite e as fotos de perfil enviadas podem ser apagados a cada novo deploy/reinício. Para persistência real, migre para um banco gerenciado (Postgres) ou um plano com disco persistente quando for para produção de verdade.
+> ⚠️ No plano gratuito do Render, o disco é efêmero — as fotos de perfil enviadas (`backend/uploads`) podem ser apagadas a cada novo deploy/reinício. O banco de dados em si já é PostgreSQL gerenciado (fora do disco do serviço), então os dados do banco persistem normalmente.
+
+### Deploy único (Vercel)
+
+O `vercel.json` na raiz configura frontend e backend como serviços de um único projeto Vercel (rewrites de `/api/*` para o backend e do restante para o frontend).
+
+1. No painel da Vercel, importe o repositório.
+2. Adicione as variáveis de ambiente do backend (`DATABASE_URL`, `JWT_SECRET`, `GROQ_API_KEY`, `GROQ_MODEL`, `CORS_ORIGIN`) no projeto.
+3. `DATABASE_URL` precisa apontar para um Postgres gerenciado (Neon, Supabase, Vercel Postgres, etc.) — o sistema de arquivos da Vercel é efêmero, então SQLite não funciona em produção lá.
+4. O build do backend (`npm run build`) já roda `prisma generate` e `prisma migrate deploy` automaticamente antes de compilar.
 
 ### Frontend (Netlify)
 
