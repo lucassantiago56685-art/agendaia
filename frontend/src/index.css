@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root {
+  height: 100%;
+}
+
+h1, h2, h3, .font-heading {
+  font-family: "Poppins", sans-serif;
+}
+
+/* Ripple effect for buttons: add class "ripple" */
+.ripple {
+  position: relative;
+  overflow: hidden;
+}
+.ripple span.ripple-dot {
+  position: absolute;
+  border-radius: 9999px;
+  transform: scale(0);
+  animation: ripple-anim 600ms ease-out;
+  background: rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+@keyframes ripple-anim {
+  to {
+    transform: scale(3.5);
+    opacity: 0;
+  }
+}
+
+/* Typewriter caret */
+.typing-caret::after {
+  content: "▍";
+  margin-left: 2px;
+  animation: caretBlink 0.9s steps(1) infinite;
+  color: #06b6d4;
+}
+@keyframes caretBlink {
+  50% { opacity: 0; }
+}
+
+::-webkit-scrollbar { height: 8px; width: 8px; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+.dark ::-webkit-scrollbar-thumb { background: #334155; }

@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String?
+  avatarUrl    String?
+  profession   String?
+  createdAt    DateTime @default(now())
+
+  sessions          StudySession[]
+  routinePreference RoutinePreference?
+}
+
+model StudySession {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date           DateTime // specific calendar date (midnight UTC), time-of-day lives in startTime/endTime
+  startTime      String // "HH:mm"
+  endTime        String? // "HH:mm"
+  subject        String
+  note           String?
+  color          String? // hex
+  generatedByAI  Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([userId, date])
+}
+
+model RoutinePreference {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  availableSlots String // JSON: [{day: "MON", start: "19:00", end: "22:00"}, ...]
+  subjects       String // JSON: [{name, priority, weeklyHoursTarget, examDate}]
+  updatedAt      DateTime @updatedAt
+}
