@@ -7,9 +7,8 @@
     "backend": {
       "root": "backend",
       "framework": "express",
-      "installCommand": "npm install",
-      "buildCommand": "npm run build",
-      "entrypoint": "dist/index.js"
+      "buildCommand": "npx prisma generate && npx prisma migrate deploy",
+      "entrypoint": "src/index.ts"
     }
   },
   "rewrites": [
