@@ -1,12 +1,11 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import fs from "fs";
-import path from "path";
 import { z } from "zod";
 import { prisma } from "../db";
 import { requireAuth, AuthedRequest } from "../middleware/auth";
 import { avatarUpload } from "../lib/upload";
+import { saveAvatar, deleteAvatar } from "../lib/avatarStorage";
 
 const router = Router();
 
@@ -89,14 +88,13 @@ router.post("/avatar", requireAuth, avatarUpload.single("avatar"), async (req: A
   }
 
   const existing = await prisma.user.findUnique({ where: { id: req.userId } });
+  const avatarUrl = await saveAvatar(req.file, req.userId as string);
 
   // Clean up the previous avatar file, if any, once the new one is saved.
   if (existing?.avatarUrl) {
-    const oldPath = path.join(__dirname, "..", "..", existing.avatarUrl.replace(/^\/+/, ""));
-    fs.unlink(oldPath, () => {});
+    deleteAvatar(existing.avatarUrl);
   }
 
-  const avatarUrl = `/uploads/avatars/${req.file.filename}`;
   const user = await prisma.user.update({
     where: { id: req.userId },
     data: { avatarUrl },

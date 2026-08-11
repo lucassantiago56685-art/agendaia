@@ -65,6 +65,7 @@ O app sobe em `http://localhost:5173` (as chamadas `/api/*` já são redireciona
 | `GROQ_MODEL` | Modelo usado (padrão: `llama-3.3-70b-versatile`) |
 | `CORS_ORIGIN` | Origens permitidas para CORS, separadas por vírgula (ex: `http://localhost:5173,https://seu-site.netlify.app`) |
 | `PORT` | Porta do servidor (a maioria dos hosts, como o Render, define isso automaticamente) |
+| `BLOB_READ_WRITE_TOKEN` | Token do Vercel Blob, usado para armazenar avatares. **Obrigatório na Vercel** (filesystem é somente leitura/efêmero lá). Sem essa variável, o upload cai para disco local — funciona em dev/Render, mas não na Vercel. |
 
 ## Variáveis de ambiente do frontend
 
@@ -94,9 +95,10 @@ Este é um app de duas partes — **o Netlify só hospeda o frontend** (arquivos
 O `vercel.json` na raiz configura frontend e backend como serviços de um único projeto Vercel (rewrites de `/api/*` para o backend e do restante para o frontend).
 
 1. No painel da Vercel, importe o repositório.
-2. Adicione as variáveis de ambiente do backend (`DATABASE_URL`, `JWT_SECRET`, `GROQ_API_KEY`, `GROQ_MODEL`, `CORS_ORIGIN`) no projeto.
+2. Adicione as variáveis de ambiente do backend (`DATABASE_URL`, `JWT_SECRET`, `GROQ_API_KEY`, `GROQ_MODEL`, `CORS_ORIGIN`, `BLOB_READ_WRITE_TOKEN`) no projeto.
 3. `DATABASE_URL` precisa apontar para um Postgres gerenciado (Neon, Supabase, Vercel Postgres, etc.) — o sistema de arquivos da Vercel é efêmero, então SQLite não funciona em produção lá.
-4. O build do backend (`npm run build`) já roda `prisma generate` e `prisma migrate deploy` automaticamente antes de compilar.
+4. Crie um **Blob store** no painel da Vercel (**Storage → Create Database → Blob**), conecte ao projeto e copie o `BLOB_READ_WRITE_TOKEN` gerado — é usado para armazenar as fotos de perfil, já que o disco local também não persiste na Vercel.
+5. O build do backend já roda `prisma generate` e `prisma migrate deploy` automaticamente.
 
 ### Frontend (Netlify)
 
